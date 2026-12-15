@@ -246,7 +246,7 @@ h1:focus { outline: none; }
   <section id="vista-votacion" hidden>
     <h1 class="titulo" id="votacion-titulo" tabindex="-1">Los casos de hoy</h1>
     <p class="texto">Por cada caso, cuéntanos si sientes que se trató hoy y si a ti te pasa. Puedes dejar casos sin marcar.</p>
-    <button class="enlace" type="button" id="votacion-enviar-situacion" hidden>Quiero enviar mi situación</button>
+    <button class="enlace" type="button" id="votacion-enviar-situacion">Quiero enviar mi situación</button>
     <ul class="lista-casos" id="lista-casos"></ul>
     <div class="barra-envio">
       <p class="votos-cuenta" id="votos-cuenta"></p>
@@ -397,7 +397,8 @@ function mostrar(nueva) {
     porId("enviado-votar").hidden = !estado.votacion;
     porId("enviado-espera").hidden = Boolean(estado.votacion);
   }
-  if (nueva === "votacion") porId("votacion-enviar-situacion").hidden = yaRespondio();
+  // desde la votación siempre se puede volver al formulario, también quien ya respondió
+  if (nueva === "votacion") porId("votacion-enviar-situacion").textContent = yaRespondio() ? "Enviar otra situación" : "Quiero enviar mi situación";
   window.scrollTo(0, 0);
   const titulo = porId("vista-" + nueva).querySelector("h1");
   if (titulo) titulo.focus({ preventScroll: true });
@@ -730,7 +731,7 @@ porId("necesita").addEventListener("input", contar);
 porId("otra-situacion").addEventListener("click", otraSituacion);
 porId("ir-a-votacion").addEventListener("click", () => mostrar("votacion"));
 porId("enviado-votar").addEventListener("click", () => mostrar("votacion"));
-porId("votacion-enviar-situacion").addEventListener("click", () => mostrar("formulario"));
+porId("votacion-enviar-situacion").addEventListener("click", otraSituacion);
 porId("votos-enviar").addEventListener("click", enviarVotos);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") revisarVotacion(false); });
 // los enlaces del ejemplo cambian lo que va después del numeral, y con eso se vuelve a cargar

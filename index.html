@@ -84,8 +84,6 @@ h1:focus { outline: none; }
 .campo textarea { resize: vertical; }
 .pie-campo { display: flex; justify-content: space-between; gap: 0.8rem; font-size: 0.9rem; }
 .cuenta { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.aviso { margin: 0; padding: 0.8rem 0.9rem; border-radius: 12px; background: #fff; font-size: 0.98rem; }
-.aviso strong { font-weight: 600; }
 
 /* mensajes de error y de confirmación, con dibujo para que no dependan del color */
 .mensaje { display: flex; align-items: flex-start; gap: 0.5rem; margin: 0; padding: 0.7rem 0.8rem; border-radius: 10px; background: #fff; font-weight: 600; }
@@ -230,7 +228,6 @@ h1:focus { outline: none; }
         <textarea id="necesita" name="necesita" rows="3" maxlength="300" aria-describedby="cuenta-necesita"></textarea>
         <div class="pie-campo"><span class="cuenta" id="cuenta-necesita"></span></div>
       </div>
-      <p class="aviso"><strong>Aquí no se pide tu nombre.</strong> Lo que escribas sale en el tablero con tu localidad. No escribas nombres de otras personas.</p>
       <p class="mensaje" id="form-mensaje" role="alert" hidden></p>
       <button class="boton" type="submit" id="form-enviar">Enviar</button>
     </form>

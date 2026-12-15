@@ -312,6 +312,8 @@ main { flex: 1; min-height: 0; overflow-y: auto; margin-bottom: 3.8rem; padding:
 .votacion-cabeza { display: flex; align-items: flex-end; gap: 2rem; flex-wrap: wrap; margin: 0.4rem 0 1rem; }
 .votacion-cabeza .cifra-grande { font-size: 4rem; }
 .votacion-cabeza .cifra-rotulo { margin: 0; }
+.votacion-faltan { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.votacion-faltan .estado-remoto { font-weight: 600; }
 .leyenda { display: flex; gap: 1.1rem; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; font-size: 0.95rem; }
 .leyenda li { display: flex; align-items: center; gap: 0.4rem; }
 .muestra { width: 0.9rem; height: 0.9rem; border-radius: 3px; flex: none; }
@@ -604,7 +606,10 @@ dialog .chip { background: var(--gris-claro); }
           <ul class="leyenda" id="leyenda-votos"></ul>
         </div>
         <span class="espacio"></span>
-        <button class="boton-texto" id="boton-reabrir-votacion">Publicar de nuevo los casos</button>
+        <div class="votacion-faltan">
+          <p class="estado-remoto" id="votacion-faltan" role="status" hidden></p>
+          <button class="boton-texto" id="boton-reabrir-votacion">Publicar de nuevo los casos</button>
+        </div>
       </div>
       <div class="votos" id="votos"></div>
     </div>
@@ -1559,6 +1564,11 @@ function pintarVotacion() {
     if (!BACK) document.getElementById("votacion-aviso").textContent = "La votación necesita la conexión con la página del celular.";
     return;
   }
+  // los casos que salieron después de abrir la votación no les llegan a los celulares hasta publicar de nuevo
+  const faltan = casosParaVotar().filter(c => !estado.votacion.casos.includes(c.id)).length;
+  const avisoFaltan = document.getElementById("votacion-faltan");
+  avisoFaltan.hidden = !faltan;
+  avisoFaltan.textContent = faltan === 1 ? "Hay 1 caso que no está en la votación." : "Hay " + faltan + " casos que no están en la votación.";
   const { porCaso, votantes } = conteoVotos();
   document.getElementById("votantes").textContent = votantes;
   document.getElementById("votantes-rotulo").textContent = votantes === 1 ? "persona ha votado" : "personas han votado";

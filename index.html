@@ -122,7 +122,9 @@ h1:focus { outline: none; }
   cursor: pointer;
 }
 .acciones { display: grid; gap: 0.7rem; }
-.aviso-votacion { display: grid; gap: 0.6rem; margin: 0 0 1rem; padding: 0.8rem 0.9rem; border-radius: 12px; background: #fff; font-weight: 600; }
+/* los casos van debajo del formulario, en la misma página */
+.bloque-votacion { margin-top: 3rem; }
+#ir-a-casos { margin: -0.4rem 0 0.8rem; }
 
 /* votación */
 .lista-casos { display: grid; gap: 0.8rem; margin: 0; padding: 0; list-style: none; }
@@ -207,53 +209,41 @@ h1:focus { outline: none; }
     </div>
   </section>
 
-  <section id="vista-formulario" hidden>
-    <div class="aviso-votacion" id="aviso-votacion" role="status" hidden>
-      <span>La votación ya está abierta.</span>
-      <button class="boton" type="button" id="ir-a-votacion">Ir a la votación</button>
-    </div>
-    <h1 class="titulo" id="pregunta" tabindex="-1"></h1>
-    <form class="formulario" id="formulario" novalidate>
-      <div class="campo">
-        <label for="localidad">Tu localidad</label>
-        <select id="localidad" name="localidad"></select>
-      </div>
-      <div class="campo">
-        <label for="situacion">La situación que te cuesta resolver</label>
-        <textarea id="situacion" name="situacion" rows="4" maxlength="300" aria-describedby="cuenta-situacion"></textarea>
-        <div class="pie-campo"><span>En una o dos frases.</span><span class="cuenta" id="cuenta-situacion"></span></div>
-      </div>
-      <div class="campo">
-        <label for="necesita">Lo que necesitas comprender para actuar mejor</label>
-        <textarea id="necesita" name="necesita" rows="3" maxlength="300" aria-describedby="cuenta-necesita"></textarea>
-        <div class="pie-campo"><span class="cuenta" id="cuenta-necesita"></span></div>
-      </div>
-      <p class="mensaje" id="form-mensaje" role="alert" hidden></p>
-      <button class="boton" type="submit" id="form-enviar">Enviar</button>
-    </form>
-  </section>
+  <div id="pagina" hidden>
+    <section id="vista-formulario">
+      <h1 class="titulo" id="pregunta" tabindex="-1"></h1>
+      <button class="enlace" type="button" id="ir-a-casos" hidden>Ir a los casos para votar</button>
+      <form class="formulario" id="formulario" novalidate>
+        <div class="campo">
+          <label for="localidad">Tu localidad</label>
+          <select id="localidad" name="localidad"></select>
+        </div>
+        <div class="campo">
+          <label for="situacion">La situación que te cuesta resolver</label>
+          <textarea id="situacion" name="situacion" rows="4" maxlength="300" aria-describedby="cuenta-situacion"></textarea>
+          <div class="pie-campo"><span>En una o dos frases.</span><span class="cuenta" id="cuenta-situacion"></span></div>
+        </div>
+        <div class="campo">
+          <label for="necesita">Lo que necesitas comprender para actuar mejor</label>
+          <textarea id="necesita" name="necesita" rows="3" maxlength="300" aria-describedby="cuenta-necesita"></textarea>
+          <div class="pie-campo"><span class="cuenta" id="cuenta-necesita"></span></div>
+        </div>
+        <p class="mensaje" id="form-mensaje" role="alert" hidden></p>
+        <button class="boton" type="submit" id="form-enviar">Enviar</button>
+      </form>
+    </section>
 
-  <section id="vista-enviado" hidden>
-    <h1 class="titulo" id="enviado-titulo" tabindex="-1">Listo</h1>
-    <p class="texto">Tu respuesta ya está en el tablero. Mírala en la pantalla.</p>
-    <p class="texto" id="enviado-espera">Cuando se abra la votación, aparece aquí. No cierres esta página.</p>
-    <div class="acciones">
-      <button class="boton" type="button" id="enviado-votar" hidden>Ir a la votación</button>
-      <button class="boton-secundario" type="button" id="otra-situacion">Enviar otra situación</button>
-    </div>
-  </section>
-
-  <section id="vista-votacion" hidden>
-    <h1 class="titulo" id="votacion-titulo" tabindex="-1">Los casos de hoy</h1>
-    <p class="texto">Por cada caso, cuéntanos si sientes que se trató hoy y si a ti te pasa. Puedes dejar casos sin marcar.</p>
-    <button class="enlace" type="button" id="votacion-enviar-situacion">Quiero enviar mi situación</button>
-    <ul class="lista-casos" id="lista-casos"></ul>
-    <div class="barra-envio">
-      <p class="votos-cuenta" id="votos-cuenta"></p>
-      <p class="mensaje" id="votos-mensaje" role="status" hidden></p>
-      <button class="boton" type="button" id="votos-enviar">Enviar mis votos</button>
-    </div>
-  </section>
+    <section id="vista-votacion" class="bloque-votacion">
+      <h2 class="titulo" id="votacion-titulo" tabindex="-1">Los casos de hoy</h2>
+      <p class="texto" id="votacion-texto"></p>
+      <ul class="lista-casos" id="lista-casos"></ul>
+      <div class="barra-envio" id="barra-envio" hidden>
+        <p class="votos-cuenta" id="votos-cuenta"></p>
+        <p class="mensaje" id="votos-mensaje" role="status" hidden></p>
+        <button class="boton" type="button" id="votos-enviar">Enviar mis votos</button>
+      </div>
+    </section>
+  </div>
 </main>
 
 <!-- dibujos que se copian donde hacen falta -->
@@ -276,7 +266,6 @@ let BACK = CONFIG.backend && CONFIG.backend.url ? CONFIG.backend : null;
 const OPCIONES_LOCALIDAD = CONFIG.localidades.concat([CONFIG.sinLocalidad]);
 
 const estado = {
-  vista: "",
   votacion: null,   // { ronda, casos: [{ caso, titulo, tema, orden }] }
   seleccion: {},    // caso -> { voto, me_pasa }
   enviados: [],     // casos de esta ronda que ya se enviaron alguna vez
@@ -340,7 +329,6 @@ function persona() {
 }
 
 function eventoActual() { return BACK ? BACK.evento : "prueba"; }
-function yaRespondio() { return recordar("respondio-" + eventoActual()) === "1"; }
 
 function limpio(texto, maximo) {
   return String(texto || "").trim().replace(/\s+/g, " ").slice(0, maximo);
@@ -388,20 +376,16 @@ async function leer(consulta) {
   return await respuesta.json();
 }
 
-// ---------------------------------------------------------------- vistas
-function mostrar(nueva) {
-  estado.vista = nueva;
-  ["sin-conexion", "formulario", "enviado", "votacion"].forEach(v => { porId("vista-" + v).hidden = v !== nueva; });
-  if (nueva === "formulario") porId("aviso-votacion").hidden = !estado.votacion;
-  if (nueva === "enviado") {
-    porId("enviado-votar").hidden = !estado.votacion;
-    porId("enviado-espera").hidden = Boolean(estado.votacion);
-  }
-  // desde la votación siempre se puede volver al formulario, también quien ya respondió
-  if (nueva === "votacion") porId("votacion-enviar-situacion").textContent = yaRespondio() ? "Enviar otra situación" : "Quiero enviar mi situación";
-  window.scrollTo(0, 0);
-  const titulo = porId("vista-" + nueva).querySelector("h1");
-  if (titulo) titulo.focus({ preventScroll: true });
+// ---------------------------------------------------------------- página
+// todo va en una sola página: arriba el formulario y abajo los casos para votar, así nadie queda atrapado en una pantalla
+function mostrarPagina(conectada) {
+  porId("vista-sin-conexion").hidden = conectada;
+  porId("pagina").hidden = !conectada;
+}
+
+function irACasos() {
+  porId("vista-votacion").scrollIntoView({ behavior: "smooth", block: "start" });
+  porId("votacion-titulo").focus({ preventScroll: true });
 }
 
 // ---------------------------------------------------------------- formulario
@@ -455,12 +439,12 @@ async function enviarRespuesta(evento) {
   try {
     if (!PRUEBA) await guardar("apertura_respuestas", datos.fila);
     recordar("localidad", datos.fila.localidad);
-    recordar("respondio-" + eventoActual(), "1");
     porId("situacion").value = "";
     porId("necesita").value = "";
     contar();
     boton.textContent = "Enviar";
-    mostrar("enviado");
+    // el formulario queda vacío por si la persona quiere contar otra situación
+    avisar("form-mensaje", "Listo. Tu respuesta ya está en el tablero.", "ok");
   } catch (error) {
     // lo escrito se queda en el formulario para volver a intentar
     avisar("form-mensaje", "No se pudo enviar. Revisa tu conexión y vuelve a intentar.", "error");
@@ -469,12 +453,6 @@ async function enviarRespuesta(evento) {
     estado.ocupado = false;
     boton.disabled = false;
   }
-}
-
-function otraSituacion() {
-  avisar("form-mensaje", "");
-  mostrar("formulario");
-  porId("situacion").focus();
 }
 
 // ---------------------------------------------------------------- votación
@@ -511,13 +489,7 @@ function abrirVotacion(nueva) {
   }
   pintarVotacion();
   const nuevos = anterior ? nueva.casos.filter(c => !anterior.casos.some(a => a.caso === c.caso)).length : 0;
-  if (estado.vista === "votacion" && nuevos) avisar("votos-mensaje", nuevos === 1 ? "Llegó un caso nuevo." : "Llegaron " + nuevos + " casos nuevos.", "ok");
-  // nadie sale solo de donde está: el formulario y la confirmación muestran el botón para ir a votar
-  if (estado.vista === "formulario") porId("aviso-votacion").hidden = false;
-  if (estado.vista === "enviado") {
-    porId("enviado-votar").hidden = false;
-    porId("enviado-espera").hidden = true;
-  }
+  if (nuevos) avisar("votos-mensaje", nuevos === 1 ? "Llegó un caso nuevo." : "Llegaron " + nuevos + " casos nuevos.", "ok");
 }
 
 async function revisarVotacion() {
@@ -544,7 +516,13 @@ async function revisarVotacion() {
 function pintarVotacion() {
   const lista = porId("lista-casos");
   lista.replaceChildren();
-  if (!estado.votacion) return;
+  const hay = Boolean(estado.votacion && estado.votacion.casos.length);
+  porId("votacion-texto").textContent = hay
+    ? "Por cada caso, cuéntanos si sientes que se trató hoy y si a ti te pasa. Puedes dejar casos sin marcar."
+    : "Los casos aparecen aquí apenas se armen en el tablero.";
+  porId("barra-envio").hidden = !hay;
+  porId("ir-a-casos").hidden = !hay;
+  if (!hay) return;
   estado.votacion.casos.forEach((c, i) => {
     const item = el("li", "caso");
     const tema = nombreTema(c.tema);
@@ -657,36 +635,35 @@ async function enviarVotos() {
 function ejemplo() {
   porId("aviso-prueba").hidden = false;
   prepararFormulario();
+  mostrarPagina(true);
+  estado.votacion = {
+    ronda: "ejemplo",
+    casos: [
+      ["En el COLJ se repiten los temas y a los compromisos nadie les hace seguimiento", "colj"],
+      ["A la actividad llega gente, pero los jóvenes casi no proponen ni deciden", "part"],
+      ["No sabemos cómo registrar una actividad que dictó un aliado", "datos"],
+      ["La alcaldía local nos asigna instancias que no le corresponden al servicio", "sdj"],
+      ["No es claro con qué producto de la política se suma lo que hacemos", "pp"]
+    ].map(([titulo, tema], i) => ({ caso: "ejemplo" + i, titulo, tema, orden: i }))
+  };
+  estado.seleccion = {
+    ejemplo0: { voto: "trato", me_pasa: true },
+    ejemplo1: { voto: "dudas", me_pasa: false },
+    ejemplo2: { voto: "no", me_pasa: false }
+  };
+  pintarVotacion();
   if (MODO === "prueba-enviado") {
-    mostrar("enviado");
+    avisar("form-mensaje", "Listo. Tu respuesta ya está en el tablero.", "ok");
     return;
   }
   if (MODO === "prueba-votacion") {
-    estado.votacion = {
-      ronda: "ejemplo",
-      casos: [
-        ["En el COLJ se repiten los temas y a los compromisos nadie les hace seguimiento", "colj"],
-        ["A la actividad llega gente, pero los jóvenes casi no proponen ni deciden", "part"],
-        ["No sabemos cómo registrar una actividad que dictó un aliado", "datos"],
-        ["La alcaldía local nos asigna instancias que no le corresponden al servicio", "sdj"],
-        ["No es claro con qué producto de la política se suma lo que hacemos", "pp"]
-      ].map(([titulo, tema], i) => ({ caso: "ejemplo" + i, titulo, tema, orden: i }))
-    };
-    estado.seleccion = {
-      ejemplo0: { voto: "trato", me_pasa: true },
-      ejemplo1: { voto: "dudas", me_pasa: false },
-      ejemplo2: { voto: "no", me_pasa: false }
-    };
-    recordar("respondio-prueba", "1");
-    pintarVotacion();
-    mostrar("votacion");
+    irACasos();
     return;
   }
   porId("localidad").value = "Kennedy";
   porId("situacion").value = "En el COLJ se repiten los temas y a los compromisos nadie les hace seguimiento.";
   porId("necesita").value = "Cómo hacerle seguimiento a un compromiso entre una reunión y la otra.";
   contar();
-  mostrar("formulario");
 }
 
 // ---------------------------------------------------------------- arranque
@@ -702,13 +679,10 @@ function conectar(datos) {
   estado.seleccion = {};
   estado.enviados = [];
   if (PRUEBA) { ejemplo(); return Promise.resolve(); }
-  if (!BACK) { mostrar("sin-conexion"); return Promise.resolve(); }
+  if (!BACK) { mostrarPagina(false); return Promise.resolve(); }
   prepararFormulario();
-  if (yaRespondio()) {
-    mostrar("enviado");
-  } else {
-    mostrar("formulario");
-  }
+  mostrarPagina(true);
+  pintarVotacion();
   // la votación se busca al entrar y cada diez segundos, solo con la página a la vista
   estado.reloj = setInterval(() => { if (document.visibilityState === "visible") revisarVotacion(); }, 10000);
   return revisarVotacion();
@@ -717,10 +691,7 @@ function conectar(datos) {
 porId("formulario").addEventListener("submit", enviarRespuesta);
 porId("situacion").addEventListener("input", contar);
 porId("necesita").addEventListener("input", contar);
-porId("otra-situacion").addEventListener("click", otraSituacion);
-porId("ir-a-votacion").addEventListener("click", () => mostrar("votacion"));
-porId("enviado-votar").addEventListener("click", () => mostrar("votacion"));
-porId("votacion-enviar-situacion").addEventListener("click", otraSituacion);
+porId("ir-a-casos").addEventListener("click", irACasos);
 porId("votos-enviar").addEventListener("click", enviarVotos);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") revisarVotacion(); });
 // los enlaces del ejemplo cambian lo que va después del numeral, y con eso se vuelve a cargar
@@ -728,7 +699,7 @@ window.addEventListener("hashchange", () => location.reload());
 
 window.__participar = {
   estado, memoria, conectar, detener, revisarVotacion, filaRespuesta, filasVotos, enviarRespuesta, enviarVotos,
-  marcar, alternarMePasa, mostrar, otraSituacion
+  marcar, alternarMePasa, mostrarPagina, irACasos
 };
 conectar(BACK);
 </script>

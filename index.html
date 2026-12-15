@@ -268,7 +268,7 @@ h1:focus { outline: none; }
 </template>
 
 <script>
-const CONFIG = {"pregunta": "¿Qué situación del territorio les cuesta resolver y qué necesitan comprender para actuar mejor?", "localidades": ["Antonio Nariño", "Barrios Unidos", "Bosa", "Chapinero", "Ciudad Bolívar", "Engativá", "Fontibón", "Kennedy", "La Candelaria", "Los Mártires", "Puente Aranda", "Rafael Uribe Uribe", "San Cristóbal", "Santa Fe", "Suba", "Sumapaz", "Teusaquillo", "Tunjuelito", "Usaquén", "Usme"], "sinLocalidad": "Varias localidades", "votos": [{"id": "trato", "nombre": "Sí se trató", "color": "#1e7895", "tinta": "#ffffff"}, {"id": "dudas", "nombre": "Me quedaron dudas", "color": "#bbb4ae", "tinta": "#2f2b28"}, {"id": "no", "nombre": "No se trató", "color": "#c35258", "tinta": "#ffffff"}], "temas": [{"id": "pp", "nombre": "Política pública"}, {"id": "sdj", "nombre": "Sistema Distrital"}, {"id": "colj", "nombre": "COLJ"}, {"id": "datos", "nombre": "Registro y datos"}, {"id": "part", "nombre": "Participación"}, {"id": "otro", "nombre": "Otro"}], "backend": {"url": "https://gutlosoixqgegezgxdth.supabase.co", "llave": "sb_publishable_O0PhXB8IYpIEVqW2WUqEEg_-qbJbGrq", "evento": "territoriales-2026-12-15"}};
+const CONFIG = {"pregunta": "¿Qué situación del territorio les cuesta resolver y qué necesitan comprender para actuar mejor?", "localidades": ["Antonio Nariño", "Barrios Unidos", "Bosa", "Chapinero", "Ciudad Bolívar", "Engativá", "Fontibón", "Kennedy", "La Candelaria", "Los Mártires", "Puente Aranda", "Rafael Uribe Uribe", "San Cristóbal", "Santa Fe", "Suba", "Sumapaz", "Teusaquillo", "Tunjuelito", "Usaquén", "Usme"], "sinLocalidad": "Varias localidades", "votos": [{"id": "trato", "nombre": "Sí se trató", "color": "#1e7895", "tinta": "#ffffff"}, {"id": "dudas", "nombre": "Me quedaron dudas", "color": "#bbb4ae", "tinta": "#2f2b28"}, {"id": "no", "nombre": "No se trató", "color": "#c35258", "tinta": "#ffffff"}], "temas": [{"id": "pp", "nombre": "Política pública"}, {"id": "sdj", "nombre": "Sistema Distrital"}, {"id": "colj", "nombre": "COLJ"}, {"id": "datos", "nombre": "Registro y datos"}, {"id": "part", "nombre": "Participación"}, {"id": "otro", "nombre": "Otro"}], "backend": {"url": "https://gutlosoixqgegezgxdth.supabase.co", "llave": "sb_publishable_O0PhXB8IYpIEVqW2WUqEEg_-qbJbGrq", "evento": "territoriales-2026-12-15", "ronda": "3c95c196-e424-5242-9beb-a91bf7e19262"}};
 const MODO = location.hash.replace("#", "");
 const PRUEBA = MODO.startsWith("prueba");
 // conexión con Supabase: aquí solo se agregan respuestas y votos y se lee la votación
@@ -428,11 +428,6 @@ function contar() {
   });
 }
 
-function formularioConTexto() {
-  return Boolean(porId("situacion").value.trim() || porId("necesita").value.trim()) ||
-    porId("formulario").contains(document.activeElement);
-}
-
 function filaRespuesta() {
   // revisa lo que falta y devuelve el mensaje, o la fila lista para enviar
   const localidad = porId("localidad").value;
@@ -505,51 +500,45 @@ function guardarVotos() {
   recordar("votos-" + estado.votacion.ronda, JSON.stringify({ seleccion: estado.seleccion, enviados: estado.enviados }));
 }
 
-function abrirVotacion(nueva, alCargar) {
+function abrirVotacion(nueva) {
   const anterior = estado.votacion;
   estado.votacion = nueva;
-  const guardado = votosGuardados(nueva.ronda);
-  if (guardado) {
-    estado.seleccion = guardado.seleccion;
-    estado.enviados = guardado.enviados;
-  } else {
-    // si el tablero abrió otra vez la votación, se conservan las marcas de los casos que siguen
-    const siguen = {};
-    nueva.casos.forEach(c => { if (estado.seleccion[c.caso]) siguen[c.caso] = estado.seleccion[c.caso]; });
-    estado.seleccion = siguen;
-    estado.enviados = [];
+  if (!anterior) {
+    // la primera vez se recuperan las marcas que este celular ya tenía
+    const guardado = votosGuardados(nueva.ronda);
+    estado.seleccion = guardado ? guardado.seleccion : {};
+    estado.enviados = guardado ? guardado.enviados : [];
   }
   pintarVotacion();
-  avisar("votos-mensaje", anterior && !guardado ? "La votación se actualizó. Revisa tus marcas y envía de nuevo." : "", "ok");
-  if (estado.vista === "votacion") {
-    porId("votos-enviar").textContent = "Enviar mis votos";
-  } else if (estado.vista === "enviado" || (alCargar && !formularioConTexto())) {
-    mostrar("votacion");
-  } else if (estado.vista === "formulario") {
-    // nadie sale del formulario mientras escribe
-    porId("aviso-votacion").hidden = false;
+  const nuevos = anterior ? nueva.casos.filter(c => !anterior.casos.some(a => a.caso === c.caso)).length : 0;
+  if (estado.vista === "votacion" && nuevos) avisar("votos-mensaje", nuevos === 1 ? "Llegó un caso nuevo." : "Llegaron " + nuevos + " casos nuevos.", "ok");
+  // nadie sale solo de donde está: el formulario y la confirmación muestran el botón para ir a votar
+  if (estado.vista === "formulario") porId("aviso-votacion").hidden = false;
+  if (estado.vista === "enviado") {
+    porId("enviado-votar").hidden = false;
+    porId("enviado-espera").hidden = true;
   }
 }
 
-async function revisarVotacion(alCargar) {
-  if (!BACK || PRUEBA) return;
+async function revisarVotacion() {
+  if (!BACK || PRUEBA || !BACK.ronda) return;
   let filas;
   try {
-    filas = await leer("apertura_votacion?evento=eq." + encodeURIComponent(BACK.evento) +
-      "&select=ronda,caso,titulo,tema,orden,creado&order=creado.desc&limit=300");
+    filas = await leer("apertura_votacion?evento=eq." + encodeURIComponent(BACK.evento) + "&ronda=eq." + encodeURIComponent(BACK.ronda) +
+      "&select=caso,titulo,tema,orden,creado&order=creado.desc&limit=300");
   } catch (error) {
     return; // se vuelve a intentar en la próxima revisión
   }
   if (!Array.isArray(filas) || !filas.length) return;
-  // la ronda vigente es la última que publicó el tablero
-  const ronda = String(filas[0].ronda);
-  if (estado.votacion && estado.votacion.ronda === ronda) return;
+  // el tablero publica la lista completa de una vez y todas sus filas llevan la misma hora: vale la última lista
+  const lote = String(filas[0].creado);
+  if (estado.votacion && estado.votacion.lote === lote) return;
   const vistos = new Set();
   const casos = filas
-    .filter(f => String(f.ronda) === ronda && !vistos.has(String(f.caso)) && vistos.add(String(f.caso)))
+    .filter(f => String(f.creado) === lote && !vistos.has(String(f.caso)) && vistos.add(String(f.caso)))
     .map(f => ({ caso: String(f.caso), titulo: String(f.titulo || "").slice(0, 200), tema: String(f.tema || ""), orden: Number(f.orden) || 0 }))
     .sort((a, b) => a.orden - b.orden);
-  abrirVotacion({ ronda, casos }, alCargar);
+  abrirVotacion({ ronda: BACK.ronda, lote, casos });
 }
 
 function pintarVotacion() {
@@ -721,8 +710,8 @@ function conectar(datos) {
     mostrar("formulario");
   }
   // la votación se busca al entrar y cada diez segundos, solo con la página a la vista
-  estado.reloj = setInterval(() => { if (document.visibilityState === "visible") revisarVotacion(false); }, 10000);
-  return revisarVotacion(true);
+  estado.reloj = setInterval(() => { if (document.visibilityState === "visible") revisarVotacion(); }, 10000);
+  return revisarVotacion();
 }
 
 porId("formulario").addEventListener("submit", enviarRespuesta);
@@ -733,7 +722,7 @@ porId("ir-a-votacion").addEventListener("click", () => mostrar("votacion"));
 porId("enviado-votar").addEventListener("click", () => mostrar("votacion"));
 porId("votacion-enviar-situacion").addEventListener("click", otraSituacion);
 porId("votos-enviar").addEventListener("click", enviarVotos);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") revisarVotacion(false); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") revisarVotacion(); });
 // los enlaces del ejemplo cambian lo que va después del numeral, y con eso se vuelve a cargar
 window.addEventListener("hashchange", () => location.reload());
 

@@ -122,14 +122,16 @@ main { flex: 1; min-height: 0; overflow-y: auto; margin-bottom: 3.8rem; padding:
 .tema-chico { display: block; font-family: "Antonio"; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--morado); }
 
 /* apertura */
-#vista-apertura:not([hidden]) { height: 100%; }
+/* en columna, para que la nota de la respuesta quitada quede al pie de la pantalla */
+#vista-apertura:not([hidden]) { height: 100%; display: flex; flex-direction: column; }
 .apertura {
   display: grid;
   grid-template-columns: 1.6fr 1fr;
   grid-template-rows: minmax(0, 1fr);
   gap: 2.6rem;
   align-items: start;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   padding-top: 1.2rem;
 }
 .pregunta {
@@ -142,8 +144,8 @@ main { flex: 1; min-height: 0; overflow-y: auto; margin-bottom: 3.8rem; padding:
 }
 /* donde estaba la invitación a entrar desde el celular queda la nota de cierre */
 .cerrado { margin: 2.4rem 0 0; max-width: 38rem; font-size: 1.6rem; line-height: 1.35; font-weight: 600; color: var(--tinta); }
-/* la respuesta de prueba que se quitó, más chica que la fecha de cierre para que no compita con ella */
-.quitadas { margin: 0.8rem 0 0; font-size: 1.15rem; color: var(--tinta); }
+/* la respuesta de prueba que se quitó va al pie, como nota (Carolina: una nota va abajo, no como subtítulo) */
+.quitadas { margin: 1rem 0 0; font-size: 0.95rem; color: var(--tinta); }
 /* a la derecha, lo que dejó la jornada en tres cifras; lo que escribió cada persona se ve al tocar un caso */
 /* una sola grilla, para que las palabras queden alineadas aunque los números tengan anchos distintos */
 .cifras { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 1.4rem 0.8rem; padding-top: 2.6rem; }
@@ -371,10 +373,10 @@ dialog::backdrop { background: rgba(47, 43, 40, 0.45); }
         <p class="rotulo">La pregunta</p>
         <h2 class="pregunta" id="pregunta"></h2>
         <p class="cerrado" id="cerrado"></p>
-        <p class="quitadas" id="quitadas" hidden></p>
       </div>
       <div class="cifras" id="cifras"></div>
     </div>
+    <p class="quitadas" id="quitadas" hidden></p>
   </section>
 
   <section id="vista-tablero" hidden>
